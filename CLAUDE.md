@@ -22,7 +22,7 @@ Astro static site, hosted free on GitHub Pages. **This repo is public.**
 - Keep the sitemap at `/sitemap.xml`. Google and Bing already have that address.
 
 ## Quote form (easy to break)
-- GitHub Pages can't receive forms. The form posts to the previous site, kept at `old.airbornemotolabs.ca` on Netlify, which emails the owner.
+- GitHub Pages can't receive forms. The form posts to the previous site, kept at `forms.airbornemotolabs.ca` on Netlify, which emails the owner.
 - Don't rename fields, remove `form-name` or `bot-field`, or change `photo1` to `photo3` without changing the old site too.
 - If the Netlify site is paused or deleted, quote requests stop. After any form change, send a real test and have the owner confirm the email arrived.
 

@@ -13,7 +13,7 @@ export const business = {
   // Set once the owner confirms real hours, e.g. ['Mo-Fr 09:00-19:00', 'Sa 10:00-16:00']. Must match Google.
   openingHours: null as string[] | null,
   // The quote form is received by the old site's form handler. See CLAUDE.md before changing.
-  formAction: 'https://old.airbornemotolabs.ca/quote-received/',
+  formAction: 'https://forms.airbornemotolabs.ca/quote-received/',
 };
 
 export const nav = [
