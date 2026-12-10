@@ -1,0 +1,12 @@
+---
+import { business } from '../data/business';
+const { heading = 'Tell us what the bike is doing' } = Astro.props;
+---
+<section class="closing">
+  <h2>{heading}</h2>
+  <p>Send the year, make, model and the problem, plus a photo if you have one. We reply within 24 hours with a price and a time.</p>
+  <div class="ctas">
+    <a class="btn primary" href="/quote/">Get a quote</a>
+    <a class="btn" href={`sms:${business.phoneIntl}`}>Text {business.phone}</a>
+  </div>
+</section>

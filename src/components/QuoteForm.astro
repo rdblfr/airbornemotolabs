@@ -1,0 +1,115 @@
+---
+// Field names must stay exactly as they are: the form receiver depends on them.
+import { business } from '../data/business';
+const machines = ['Dirt bike', 'E-dirt bike (electric)', 'ATV', 'Side-by-side', 'Street bike', 'Go-kart', 'Other'];
+const services = ['Winter prep / storage', 'Off-season rebuild', 'Top-end rebuild', 'Full engine rebuild', 'Valve check / adjustment', 'Suspension (forks / shock)', 'Clutch', 'Tires, chain and sprockets', 'Carburettor and fuel system', 'Electrical', 'Brakes', 'Maintenance / tune-up', "Diagnostics (not sure what's wrong)", 'Spring start-up', 'Other'];
+---
+<form id="quoteForm" name="quote" method="POST" action={business.formAction} enctype="multipart/form-data">
+  <input type="hidden" name="form-name" value="quote" />
+  <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+  <div class="row">
+    <div class="fg"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required /></div>
+    <div class="fg"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required /></div>
+  </div>
+  <fieldset class="fg">
+    <legend>Best way to reach you</legend>
+    <div class="choice">
+      <label><input type="radio" name="contact" value="Text" checked /> Text</label>
+      <label><input type="radio" name="contact" value="Call" /> Call</label>
+      <label><input type="radio" name="contact" value="Email" /> Email</label>
+    </div>
+  </fieldset>
+  <div class="fg"><label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email" /></div>
+  <div class="fg">
+    <label for="address">Street address</label>
+    <input id="address" name="address" autocomplete="address-line1" placeholder="123 Main St" required pattern=".*[0-9]+[A-Za-z]?\s+[A-Za-z]{2,}.*" title="Enter the street number and street name, for example 123 Main St" aria-describedby="address-hint" />
+    <p class="hint" id="address-hint">Where the machine is. We need the full address to work out the service call fee.</p>
+  </div>
+  <div class="row">
+    <div class="fg"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required /></div>
+    <div class="fg"><label for="postal">Postal code</label><input id="postal" name="postal" autocomplete="postal-code" placeholder="L5B 2C9" required pattern="\s*[A-Za-z][0-9][A-Za-z]\s?[0-9][A-Za-z][0-9]\s*" title="Enter a Canadian postal code, for example L5B 2C9" /></div>
+  </div>
+  <div class="row">
+    <div class="fg"><label for="machine">Machine</label><select id="machine" name="machine">{machines.map((m) => <option>{m}</option>)}</select></div>
+    <div class="fg"><label for="count">How many machines</label><input id="count" name="count" type="number" min="1" value="1" inputmode="numeric" /></div>
+  </div>
+  <div class="row">
+    <div class="fg"><label for="year">Year</label><input id="year" name="year" inputmode="numeric" placeholder="2018" /></div>
+    <div class="fg"><label for="make">Make</label><input id="make" name="make" placeholder="Yamaha" required /></div>
+    <div class="fg"><label for="model">Model</label><input id="model" name="model" placeholder="YZ250F" /></div>
+  </div>
+  <div class="fg"><label for="service">Service needed</label><select id="service" name="service">{services.map((s) => <option>{s}</option>)}</select></div>
+  <div class="fg"><label for="issue">What's going on?</label><textarea id="issue" name="issue" placeholder="For example: won't start after sitting, forks leaking, needs winter prep" required></textarea></div>
+  <div class="fg">
+    <label for="photos">Photos (optional, up to 3)</label>
+    <input id="photos" name="photo1" type="file" accept="image/*" multiple />
+    <input type="file" name="photo2" hidden tabindex="-1" aria-hidden="true" />
+    <input type="file" name="photo3" hidden tabindex="-1" aria-hidden="true" />
+    <p class="hint">Phone photos are shrunk automatically before sending.</p>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="fg choice"><label><input type="checkbox" name="updates" value="Yes" /> Send me occasional seasonal service reminders by text or email. Unsubscribe any time.</label></div>
+  <button class="btn primary" type="submit" id="submitBtn">Send quote request</button>
+  <p class="status" id="status" role="status"></p>
+</form>
+<script>
+  // Shrinks photos in the browser, spreads them over photo1-3, then submits the form normally.
+  const form = document.getElementById('quoteForm') as HTMLFormElement;
+  const inputs = [1, 2, 3].map((n) => form.querySelector<HTMLInputElement>(`input[name="photo${n}"]`)!);
+  const picker = inputs[0];
+  const thumbs = document.getElementById('thumbs')!;
+  const status = document.getElementById('status')!;
+  const btn = document.getElementById('submitBtn') as HTMLButtonElement;
+  const MAX_SIDE = 1600, MAX_FILES = 3, MAX_TOTAL = 7 * 1024 * 1024;
+  let sending = false;
+
+  picker.addEventListener('change', () => {
+    thumbs.replaceChildren();
+    const files = [...(picker.files ?? [])];
+    status.textContent = files.length > MAX_FILES ? `Only the first ${MAX_FILES} photos will be sent.` : '';
+    for (const f of files.slice(0, MAX_FILES)) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.src = URL.createObjectURL(f);
+      thumbs.append(img);
+    }
+  });
+
+  async function shrink(file: File): Promise<File | null> {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * scale);
+      c.height = Math.round(bmp.height * scale);
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.8));
+      if (!blob) throw new Error('encode');
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch {
+      return file.size <= 2.5 * 1024 * 1024 ? file : null; // e.g. HEIC this browser cannot read
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    sending = true;
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    let total = 0;
+    const ready: File[] = [];
+    for (const f of [...(picker.files ?? [])].slice(0, MAX_FILES)) {
+      const small = await shrink(f);
+      if (small && total + small.size <= MAX_TOTAL) { total += small.size; ready.push(small); }
+    }
+    inputs.forEach((input, i) => {
+      const dt = new DataTransfer();
+      if (ready[i]) dt.items.add(ready[i]);
+      input.files = dt.files;
+    });
+    form.submit();
+  });
+  // Coming back with the browser's Back button should not leave the form stuck on "Sending".
+  window.addEventListener('pageshow', () => { sending = false; btn.disabled = false; btn.textContent = 'Send quote request'; });
+</script>

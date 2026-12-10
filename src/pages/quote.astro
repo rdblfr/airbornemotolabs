@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import { business } from '../data/business';
+---
+<Base title="Get a Dirt Bike or ATV Repair Quote | AirBorne MotoLabs" description="Request a quote for dirt bike, e-dirt bike, ATV or side-by-side repair anywhere in the GTA. Add photos and get a price within 24 hours." crumbs="Get a quote">
+  <div class="hero">
+    <h1>Request a quote</h1>
+    <p class="lead">Tell us about the machine and the problem. We reply within 24 hours with a price and a time. Prefer to text? Send it all to <a href={`sms:${business.phoneIntl}`}>{business.phone}</a>.</p>
+  </div>
+  <QuoteForm />
+  <div class="prose">
+    <h2>What happens next</h2>
+    <ol class="steps">
+      <li>We look at your details and photos, and ask if anything is missing.</li>
+      <li>You get a flat price for the job and the exact <a href="/service-area/">service call fee</a> for your address.</li>
+      <li>If you're happy with it, we book a visit.</li>
+    </ol>
+    <h2>For a faster, more accurate quote</h2>
+    <ul>
+      <li>Include the exact model and year. Parts differ a lot between years, even on bikes that look the same.</li>
+      <li>Say when the problem happens: cold or hot, at idle or under load, all the time or only sometimes.</li>
+      <li>Mention recent work, and any parts you've already bought.</li>
+      <li>Add a photo of the whole bike and one close-up of the problem.</li>
+    </ul>
+    <p>Not sure what's wrong? Choose "Diagnostics" and describe it in your own words. We use your address only to work out the trip and find you.</p>
+  </div>
+</Base>

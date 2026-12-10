@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env*
+.claude/settings.local.json
+# original photos can contain GPS locations: only processed copies in public/photos are committed
+photos-original/
+reports/

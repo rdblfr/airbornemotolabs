@@ -1,0 +1,96 @@
+---
+import { business, nav } from '../data/business';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  crumbs?: string;
+  schema?: object[];
+}
+const { title, description, noindex = false, crumbs, schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, business.url).href;
+const image = `${business.url}/og-image.jpg`;
+// PUBLIC_PREVIEW=true keeps a preview copy out of Google.
+const hidden = noindex || import.meta.env.PUBLIC_PREVIEW === 'true';
+
+const org = {
+  '@type': ['MotorcycleRepair', 'AutoRepair'],
+  '@id': `${business.url}/#business`,
+  name: business.name,
+  description: 'Mobile off-road mechanic for dirt bikes, electric dirt bikes (e-dirt bikes), ATVs and side-by-sides, anywhere in the Greater Toronto Area.',
+  url: `${business.url}/`,
+  logo: `${business.url}/icon-512.png`,
+  image,
+  telephone: business.phoneIntl,
+  email: business.email,
+  areaServed: ['Greater Toronto Area', ...business.areas],
+  sameAs: [business.instagram, business.googleProfile],
+  ...(business.openingHours ? { openingHours: business.openingHours } : {}),
+};
+const graph: object[] = [org, ...schema];
+if (crumbs) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${business.url}/` },
+      { '@type': 'ListItem', position: 2, name: crumbs, item: canonical },
+    ],
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#151515" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script type="application/ld+json" is:inline set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="brand" href="/"><img src="/logo.webp" width="468" height="177" alt="AirBorne MotoLabs home" /></a>
+        <div class="actions">
+          <a class="btn" href={`sms:${business.phoneIntl}`}>Text us</a>
+          <a class="btn primary" href="/quote/">Get a quote</a>
+        </div>
+      </div>
+      <nav class="wrap" aria-label="Main">
+        <ul>
+          {nav.map((n) => <li><a href={n.href} aria-current={Astro.url.pathname === n.href ? 'page' : undefined}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      {crumbs && <p class="crumbs"><a href="/">Home</a> <span aria-hidden="true">/</span> {crumbs}</p>}
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <p><strong>{business.name}</strong><br />Mobile dirt bike and off-road mechanic, anywhere in the GTA</p>
+        <p>Text or call <a href={`tel:${business.phoneIntl}`}>{business.phone}</a><br /><a href={`mailto:${business.email}`}>{business.email}</a></p>
+        <p><a href={business.googleProfile} rel="noopener" target="_blank">Read our Google reviews</a><br /><a href={business.instagram} rel="noopener" target="_blank">@airborne_motolabs on Instagram</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import { business } from '../data/business';
+---
+<Base title="Service Area and Service Call Fee, GTA | AirBorne MotoLabs" description="AirBorne MotoLabs comes to you anywhere in the GTA. See the areas we cover, how the $1.50 per km service call fee works and what we need on site." crumbs="Service area">
+  <div class="hero">
+    <h1>We come to you, anywhere in the GTA</h1>
+    <p class="lead">Your driveway, garage, farm or storage unit. If the machine is in the Greater Toronto Area, we can get to it.</p>
+  </div>
+  <div class="prose">
+    <h2>Areas we cover</h2>
+    <p>We cover the whole GTA, including:</p>
+    <ul>{business.areas.map((a) => <li>{a}</li>)}</ul>
+    <p>If you're elsewhere in the GTA or just outside it, ask. The fee below tells you what the trip would cost.</p>
+
+    <h2>How the service call fee works</h2>
+    <p>The service call fee is <strong>{business.feePerKm} per km</strong>, counted one way to your address and rounded up to the next $5. It covers the trip, and the price of the job is separate.</p>
+    <ul>
+      <li>A 20 km trip is $30.</li>
+      <li>A 31.5 km trip works out to $47.25, so it's $50.</li>
+    </ul>
+    <p>You'll know the exact fee before you book. That's why the quote form asks for your full address instead of just a city.</p>
+
+    <h2>Save by sharing a visit</h2>
+    <p>Two or more machines at one address share one service call fee. If you ride with friends or family, have the bikes in one place and split it.</p>
+
+    <h2>What we need on site</h2>
+    <ul>
+      <li>A reasonably flat, firm spot to work, such as a driveway or garage</li>
+      <li>Room to get around the machine</li>
+      <li>The key, and any parts you already bought</li>
+    </ul>
+    <p>A garage helps in winter and bad weather. If the bike is at a storage facility, please check first that they allow repairs on site.</p>
+  </div>
+  <Closing heading="Find out what it would cost" />
+</Base>

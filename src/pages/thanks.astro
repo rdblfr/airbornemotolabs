@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { business } from '../data/business';
+---
+<Base title="Thanks, We Got Your Request | AirBorne MotoLabs" description="Your quote request was sent to AirBorne MotoLabs. We reply within 24 hours with a price and the next visit day in your area." noindex>
+  <div class="hero">
+    <h1>Thanks, we got your request</h1>
+    <p class="lead">We'll reply within 24 hours. If it's urgent, or a photo didn't send, text <a href={`sms:${business.phoneIntl}`}>{business.phone}</a>.</p>
+    <div class="ctas"><a class="btn" href="/">Back to the home page</a></div>
+  </div>
+</Base>

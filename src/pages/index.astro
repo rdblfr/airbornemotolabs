@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Closing from '../components/Closing.astro';
+import { business } from '../data/business';
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Mobile Dirt Bike Mechanic in the GTA | AirBorne MotoLabs" description="Mobile dirt bike mechanic for the GTA. Dirt bikes, e-dirt bikes (electric dirt bikes), ATVs and side-by-sides repaired in your driveway. Text for a quote.">
+  <div class="hero">
+    <h1>Mobile dirt bike and off-road mechanic for the GTA</h1>
+    <p class="lead">Dirt bikes, e-dirt bikes, ATVs, side-by-sides and off-road vehicles of any kind, repaired in your driveway. No trailer, no shop drop-off, no waiting weeks.</p>
+    <div class="ctas">
+      <a class="btn primary" href="/quote/">Get a quote</a>
+      <a class="btn" href={`sms:${business.phoneIntl}`}>Text {business.phone}</a>
+    </div>
+  </div>
+
+  <aside class="notice">
+    <h2>Booking winter prep and off-season rebuilds</h2>
+    <p>Get your bike <a href="/winter-storage-prep/">stored properly for the winter</a>, and have top-ends, suspension and valve work finished before spring.</p>
+  </aside>
+
+  <section>
+    <h2>What we fix</h2>
+    <ul class="list">
+      {services.map((s) => <li><a href={`/${s.id}/`}><strong>{s.data.name}</strong><span>{s.data.card}</span></a></li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Send the details.</strong> Year, make, model, the problem and a photo if you can.</li>
+      <li><strong>Get a price and a time.</strong> We reply within 24 hours with a flat price for the job and the next visit day in your area.</li>
+      <li><strong>We come to you.</strong> The work is done on site. You get photos of what was done, and an estimate before any extra work.</li>
+    </ol>
+  </section>
+
+  <section class="prose">
+    <h2>Anywhere in the GTA</h2>
+    <p>We travel across the Greater Toronto Area, including {business.areas.slice(0, -1).join(', ')} and {business.areas.at(-1)}. A service call fee of {business.feePerKm} per km covers the trip. See <a href="/service-area/">how the service call works</a>.</p>
+    <p>Dirt bikes are our specialty, and customers have left us five-star reviews for that work. <a href={business.googleProfile} target="_blank" rel="noopener">Read them on Google</a>, or check the <a href="/faq/">common questions</a> before you book.</p>
+  </section>
+  <Closing />
+</Base>

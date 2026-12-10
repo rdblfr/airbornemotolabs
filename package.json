@@ -1,0 +1,16 @@
+{
+  "name": "airbornemotolabs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "icons": "node scripts/make-icons.mjs",
+    "photos": "node scripts/prepare-photos.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.0",
+    "sharp": "^0.35.6"
+  }
+}

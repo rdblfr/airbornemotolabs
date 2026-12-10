@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://airbornemotolabs.ca/sitemap.xml
